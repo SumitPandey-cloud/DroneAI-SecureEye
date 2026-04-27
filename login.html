@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>DroneAI SecureEye — Access</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛸</text></svg>"/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:          #f5f5f7;
+  --bg-card:     #ffffff;
+  --bg-dark:     #1d1d1f;
+  --gold:        #b08d57;
+  --gold-lt:     #c9a96e;
+  --red:         #e60019;
+  --text:        #1d1d1f;
+  --text-2:      #6e6e73;
+  --text-3:      #aeaeb2;
+  --border:      rgba(0,0,0,0.08);
+  --shadow:      0 4px 24px rgba(0,0,0,0.07);
+  --shadow-lg:   0 20px 60px rgba(0,0,0,0.12);
+  --font:        'Sora', -apple-system, sans-serif;
+  --mono:        'JetBrains Mono', monospace;
+  --transition:  cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:var(--font);color:var(--text);-webkit-font-smoothing:antialiased;}
+
+/* ── BACKGROUND — light grid ── */
+#stars{position:fixed;inset:0;z-index:0;opacity:0.18;}
+#grid{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:linear-gradient(rgba(176,141,87,.06) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(176,141,87,.06) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(circle at 50% 50%, black, transparent 85%);
+  opacity:1; transition:opacity 1.2s ease;}
+
+/* HUD Elements */
+.hud-text {
+  position: fixed; font-family: var(--mono); font-size: 10px;
+  color: var(--text-3); text-transform: uppercase; letter-spacing: 2px; z-index: 10;
+}
+.ht-tl { top: 30px; left: 30px; }
+.ht-tr { top: 30px; right: 30px; text-align: right; }
+.ht-bl { bottom: 30px; left: 30px; }
+.ht-br { bottom: 30px; right: 30px; text-align: right; }
+
+/* ── CENTERED SCENE ── */
+#scene {
+  position: fixed; inset: 0; z-index: 15;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+
+/* ── DRONE WRAP — UNCHANGED ── */
+#dw {
+  position: relative; width: 400px; height: 220px; flex-shrink: 0;
+  opacity: 0; transform: translateY(50px);
+  will-change: transform, opacity;
+}
+#dw.fly-in { animation: fi 2s cubic-bezier(.16,1,.3,1) forwards; }
+#dw.hover  { animation: hv 4s ease-in-out infinite; opacity: 1; transform: translateY(0); }
+
+@keyframes fi {
+  0% { opacity: 0; transform: translateY(50px) scale(0.9); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes hv {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.prop-spin{animation:pspin .15s linear infinite;transform-origin:center;}
+@keyframes pspin{to{transform:rotate(360deg);}}
+
+/* ── WIRE — UNCHANGED ── */
+#wire {
+  width: 1px; height: 0; background: var(--border);
+  transition: height 0.5s cubic-bezier(.4,0,.2,1);
+}
+#wire.drop { height: 40px; }
+
+/* ── LOGIN PANEL — light card ── */
+#panel {
+  width: 360px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 2.5rem;
+  border-radius: 18px;
+  transform: scaleY(0); transform-origin: top center; opacity: 0;
+  box-shadow: var(--shadow-lg);
+}
+#panel.open { animation: po .6s cubic-bezier(.16,1,.3,1) forwards; }
+@keyframes po { 
+  0% { transform: scaleY(0); opacity: 0; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+
+.ph { text-align: center; margin-bottom: 2rem; }
+.pt { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3em; color: var(--gold); }
+.ps { font-size: 0.7rem; color: var(--text-3); margin-top: 8px; text-transform: uppercase; letter-spacing: 1px; }
+
+.field { margin-bottom: 1.2rem; }
+.fl { display: block; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-2); margin-bottom: 8px; }
+
+.fi { 
+  width: 100%; padding: 12px; 
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: var(--font); font-size: 0.85rem;
+  outline: none; transition: border 0.3s, box-shadow 0.3s;
+}
+.fi::placeholder { color: var(--text-3); }
+.fi:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(176,141,87,0.12); }
+
+.lbtn {
+  width: 100%; padding: 14px; margin-top: 1rem;
+  background: var(--text); color: #fff; border: none;
+  border-radius: 980px;
+  font-family: var(--font); font-weight: 700; font-size: 0.8rem;
+  letter-spacing: 0.05em; cursor: pointer;
+  transition: background 0.3s var(--transition), transform 0.2s var(--transition);
+}
+.lbtn:hover { background: var(--gold); transform: scale(1.02); }
+
+.sr { display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem; }
+.si {
+  font-size: 0.6rem; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 1px;
+  background: var(--bg); border: 1px solid var(--border);
+  padding: 3px 10px; border-radius: 6px;
+}
+</style>
+</head>
+<body>
+
+<!-- Stars canvas draws with subtle dark dots on light bg -->
+<canvas id="stars"></canvas>
+<div id="grid"></div>
+
+<div class="hud-text ht-tl">SecureEye_Access_V4</div>
+<div class="hud-text ht-tr" id="hclock">00:00:00</div>
+<div class="hud-text ht-bl">Authorized_Personnel_Only</div>
+<div class="hud-text ht-br">Loc: 18.5204° N, 73.8567° E</div>
+
+<div id="scene">
+  <!-- DRONE — identical SVG, stroke colors updated to match light theme -->
+  <div id="dw">
+    <svg viewBox="0 0 500 320" width="400" height="220" xmlns="http://www.w3.org/2000/svg">
+      <!-- Arms -->
+      <g stroke="#4a4a55" stroke-width="12" stroke-linecap="square">
+        <line x1="250" y1="160" x2="120" y2="80" />
+        <line x1="250" y1="160" x2="380" y2="80" />
+        <line x1="250" y1="160" x2="120" y2="240" />
+        <line x1="250" y1="160" x2="380" y2="240" />
+      </g>
+      <!-- Motor hubs -->
+      <g fill="#3a3a44" stroke="#5a5a68" stroke-width="1.5">
+        <circle cx="120" cy="80" r="18" /><circle cx="380" cy="80" r="18" />
+        <circle cx="120" cy="240" r="18" /><circle cx="380" cy="240" r="18" />
+      </g>
+      <!-- Props — UNCHANGED animation -->
+      <g class="prop-spin" style="transform-origin: 120px 80px;"><ellipse cx="120" cy="80" rx="45" ry="2" fill="rgba(176,141,87,0.7)"/></g>
+      <g class="prop-spin" style="transform-origin: 380px 80px; animation-direction: reverse;"><ellipse cx="380" cy="80" rx="45" ry="2" fill="rgba(176,141,87,0.7)"/></g>
+      <g class="prop-spin" style="transform-origin: 120px 240px;"><ellipse cx="120" cy="240" rx="45" ry="2" fill="rgba(176,141,87,0.7)"/></g>
+      <g class="prop-spin" style="transform-origin: 380px 240px; animation-direction: reverse;"><ellipse cx="380" cy="240" rx="45" ry="2" fill="rgba(176,141,87,0.7)"/></g>
+      <!-- Body -->
+      <path d="M210,130 L290,130 L315,160 L290,190 L210,190 L185,160 Z" fill="#2c2c35" stroke="#b08d57" stroke-width="2"/>
+      <!-- Pulsing center LED -->
+      <circle cx="250" cy="160" r="4" fill="#e60019">
+        <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite" />
+      </circle>
+    </svg>
+  </div>
+
+  <div id="wire"></div>
+
+  <div id="panel">
+    <div class="ph">
+      <div class="pt">Terminal Access</div>
+      <div class="ps">Secure Intelligence Interface</div>
+    </div>
+
+    <form action="/login" method="POST">
+      <div class="field">
+        <label class="fl">Identity_ID</label>
+        <input class="fi" type="text" name="username" placeholder="Username" required />
+      </div>
+      <div class="field">
+        <label class="fl">Access_Key</label>
+        <input class="fi" type="password" name="password" placeholder="Password" required />
+      </div>
+      <button type="submit" class="lbtn">Authorize Entry</button>
+    </form>
+
+    <div class="sr">
+      <span class="si">AES-256</span>
+      <span class="si">Neural_Link</span>
+      <span class="si">SSL_Active</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Drone sequence — UNCHANGED ──
+const dw    = document.getElementById('dw');
+const wire  = document.getElementById('wire');
+const panel = document.getElementById('panel');
+
+setTimeout(() => { dw.classList.add('fly-in'); }, 200);
+setTimeout(() => { 
+  dw.classList.remove('fly-in');
+  dw.classList.add('hover');
+  wire.classList.add('drop');
+}, 2200);
+setTimeout(() => { panel.classList.add('open'); }, 2600);
+
+// Clock
+setInterval(() => {
+  document.getElementById('hclock').textContent = new Date().toLocaleTimeString('en-GB');
+}, 1000);
+
+// Stars — dark dots on light background
+const c = document.getElementById('stars'), x = c.getContext('2d');
+c.width = innerWidth; c.height = innerHeight;
+const s = Array.from({length: 60}, () => ({
+  x: Math.random() * c.width,
+  y: Math.random() * c.height,
+  o: Math.random() * 0.35
+}));
+function draw() {
+  x.clearRect(0, 0, c.width, c.height);
+  x.fillStyle = '#b08d57';
+  s.forEach(p => { x.globalAlpha = p.o; x.beginPath(); x.arc(p.x, p.y, 1, 0, Math.PI*2); x.fill(); });
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>

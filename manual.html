@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block title %}Manual — DroneAI SecureEye{% endblock %}
+
+{% block head %}
+<style>
+  .manual-wrap {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  /* Sidebar */
+  .manual-sidebar {
+    position: sticky; top: 70px;
+    border-right: 1px solid var(--border);
+    padding-right: 1.5rem;
+  }
+
+  .sb-section { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; color: var(--text-3); margin-bottom: 0.75rem; }
+
+  .sb-link {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 10px; border-radius: 8px;
+    font-size: 0.8rem; font-weight: 500;
+    color: var(--text-2);
+    text-decoration: none;
+    transition: all 0.2s;
+    margin-bottom: 2px;
+  }
+  .sb-link:hover { background: var(--bg); color: var(--text); }
+  .sb-link.active { background: rgba(176,141,87,0.1); color: var(--gold); font-weight: 700; }
+
+  .sb-progress-wrap { margin-top: 2rem; }
+  .sb-progress-label { font-size: 0.65rem; font-weight: 600; color: var(--text-3); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .sb-progress-track { height: 3px; background: var(--border); border-radius: 2px; }
+  .sb-progress-fill  { height: 100%; background: var(--gold); width: 0%; transition: width 0.3s; border-radius: 2px; }
+
+  /* Content sections */
+  .manual-section { padding: 4rem 0; border-bottom: 1px solid var(--border); scroll-margin-top: 80px; }
+  .ms-eyebrow { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 0.75rem; display: block; }
+  .ms-title { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.04em; color: var(--text); margin-bottom: 1rem; }
+
+  /* Step grid */
+  .step-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+
+  .step-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.75rem;
+    box-shadow: var(--shadow);
+    transition: all 0.3s var(--transition);
+    display: flex; gap: 14px;
+  }
+  .step-box:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: rgba(176,141,87,0.25); }
+
+  .step-num-badge {
+    width: 32px; height: 32px; min-width: 32px;
+    background: var(--gold); color: #fff;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 800;
+  }
+
+  .step-title { font-size: 0.92rem; font-weight: 700; color: var(--text); margin-bottom: 0.4rem; }
+  .step-desc { font-size: 0.82rem; color: var(--text-2); line-height: 1.6; }
+
+  /* Callout */
+  .callout {
+    background: rgba(176,141,87,0.07);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 10px 10px 0;
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    font-size: 0.84rem; color: var(--text-2); line-height: 1.65;
+  }
+  .callout strong { color: var(--text); }
+
+  /* Table */
+  .mini-table { width:100%; border-collapse:collapse; margin-top:1.5rem; }
+  .mini-table th { text-align:left; padding:10px 12px; font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-2); border-bottom:2px solid var(--border); }
+  .mini-table td { padding:12px; border-bottom:1px solid var(--border); font-size:0.82rem; color:var(--text-2); }
+  .mini-table td code { color:var(--gold); font-family:var(--mono); font-size:0.78rem; background:rgba(176,141,87,0.1); padding:2px 6px; border-radius:4px; }
+
+  /* FAQ */
+  .faq-item { border-bottom: 1px solid var(--border); padding: 1.25rem 0; cursor: pointer; }
+  .faq-q { font-size: 0.92rem; font-weight: 600; color: var(--text); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .faq-toggle { font-size: 1.1rem; color: var(--gold); flex-shrink: 0; transition: transform 0.3s; }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.5s ease; font-size: 0.84rem; color: var(--text-2); line-height: 1.7; }
+  .faq-item.open .faq-a { max-height: 200px; margin-top: 0.75rem; }
+  .faq-item.open .faq-toggle { transform: rotate(45deg); }
+
+  @media(max-width:900px) {
+    .manual-wrap { grid-template-columns: 1fr; gap: 0; }
+    .manual-sidebar { display: none; }
+    .step-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+<div class="manual-wrap">
+
+  <!-- SIDEBAR -->
+  <aside class="manual-sidebar fade-up">
+    <div class="sb-section">Contents</div>
+    {% for sid, icon, label in [
+      ('start','🚀','Getting Started'),
+      ('dashboard','📊','Dashboard'),
+      ('live','📹','Live Feed'),
+      ('alerts','🔔','Alerts'),
+      ('dataset','👤','Dataset'),
+      ('analytics','📈','Analytics'),
+      ('faq','❓','FAQ')
+    ] %}
+    <a class="sb-link" href="#{{ sid }}">{{ icon }} {{ label }}</a>
+    {% endfor %}
+    <div class="sb-progress-wrap">
+      <div class="sb-progress-label">Reading Progress</div>
+      <div class="sb-progress-track"><div class="sb-progress-fill" id="sb-fill"></div></div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <div>
+
+    <section class="manual-section" id="start">
+      <div class="reveal">
+        <span class="ms-eyebrow">01 · Startup</span>
+        <h1 class="ms-title">Getting Started</h1>
+        <p style="color:var(--text-2); font-size:0.92rem; line-height:1.75; max-width:520px;">Follow these four simple steps to get the system running. No technical knowledge required.</p>
+      </div>
+      <div class="step-grid">
+        {% for num, title, desc in [
+          ('1','Open the Website','Go to droneai.co.in in any modern browser on phone or computer.'),
+          ('2','Log In','Enter your username and password to access the secure portal.'),
+          ('3','Activate the System','Click "Activate System" on the dashboard to start AI detection.'),
+          ('4','Monitor Live','Watch the live feed and receive automatic alerts for any threats.')
+        ] %}
+        <div class="step-box reveal">
+          <div class="step-num-badge">{{ num }}</div>
+          <div>
+            <div class="step-title">{{ title }}</div>
+            <p class="step-desc">{{ desc }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="manual-section" id="dashboard">
+      <div class="reveal">
+        <span class="ms-eyebrow">02 · Interface</span>
+        <h2 class="ms-title">Mission Dashboard</h2>
+        <p style="color:var(--text-2); font-size:0.92rem; line-height:1.75; max-width:520px;">
+          The dashboard shows you everything at a glance — enrolled people, total alerts, threat events, and live camera feed. Use the big "Activate System" button to start or stop detection.
+        </p>
+      </div>
+      <div class="callout reveal">
+        <strong>Tip:</strong> The status pill in the top-right corner of every page shows whether the system is running (green dot) or offline (red dot) at all times.
+      </div>
+    </section>
+
+    <section class="manual-section" id="live">
+      <div class="reveal">
+        <span class="ms-eyebrow">03 · Surveillance</span>
+        <h2 class="ms-title">Live Feed</h2>
+      </div>
+      <div class="step-grid">
+        <div class="step-box reveal">
+          <div class="step-num-badge">👁</div>
+          <div>
+            <div class="step-title">Detection Overlay</div>
+            <p class="step-desc">Coloured boxes appear around people — <span style="color:var(--green); font-weight:700;">green</span> = recognised, <span style="color:var(--gold); font-weight:700;">gold</span> = armed known, <span style="color:var(--red); font-weight:700;">red</span> = threat.</p>
+          </div>
+        </div>
+        <div class="step-box reveal">
+          <div class="step-num-badge">📸</div>
+          <div>
+            <div class="step-title">Capture Frame</div>
+            <p class="step-desc">Press "Capture" to save the current frame. Press "Export" to download it as a JPG file for records.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="manual-section" id="alerts">
+      <div class="reveal">
+        <span class="ms-eyebrow">04 · Intelligence</span>
+        <h2 class="ms-title">Alert History</h2>
+        <p style="color:var(--text-2); font-size:0.92rem; line-height:1.75; max-width:520px; margin-bottom:0.5rem;">
+          Every detection event is logged here automatically. Filter by type, search by name, or view GPS location and snapshot photo.
+        </p>
+      </div>
+      <table class="mini-table reveal">
+        <thead><tr><th>Field</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td><code>Person</code></td><td>Name from the database, or "Unknown" if not recognised.</td></tr>
+          <tr><td><code>Weapon</code></td><td>Type of weapon detected (gun, knife, rifle) or none.</td></tr>
+          <tr><td><code>Confidence</code></td><td>How sure the AI is — higher is more certain.</td></tr>
+          <tr><td><code>GPS</code></td><td>Where the detection happened. Click "View" to open in Google Maps.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="manual-section" id="dataset">
+      <div class="reveal">
+        <span class="ms-eyebrow">05 · Biometrics</span>
+        <h2 class="ms-title">Adding People</h2>
+        <p style="color:var(--text-2); font-size:0.92rem; line-height:1.75; max-width:520px;">
+          The system can recognise people you register in the Dataset. Adding more photos improves accuracy significantly.
+        </p>
+      </div>
+      <div class="callout reveal">
+        <strong>Best Results:</strong> Upload 10–20 clear, front-facing photos per person. Vary the lighting and angle slightly for best recognition. Avoid sunglasses or masks in the photos.
+      </div>
+      <div class="step-grid">
+        <div class="step-box reveal">
+          <div class="step-num-badge">1</div>
+          <div>
+            <div class="step-title">Click "Add New Person"</div>
+            <p class="step-desc">Enter their name. The system creates a profile for them automatically.</p>
+          </div>
+        </div>
+        <div class="step-box reveal">
+          <div class="step-num-badge">2</div>
+          <div>
+            <div class="step-title">Upload Photos</div>
+            <p class="step-desc">Click the Photos button next to their name, then drag photos or tap to choose files.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="manual-section" id="faq">
+      <div class="reveal">
+        <span class="ms-eyebrow">06 · Support</span>
+        <h2 class="ms-title">Frequently Asked Questions</h2>
+      </div>
+      <div class="reveal">
+        {% for q, a in [
+          ('Why does the system show "Unknown" for a person I added?','Make sure you uploaded at least 10 clear, front-facing photos. The face must be visible without glasses or obstructions. Re-upload more photos and restart the system.'),
+          ('How fast does detection work?','Detections process within 500ms. Alerts fire to Telegram within the same interval.'),
+          ('Is my face data stored as photos?','No. Photos are converted to 512D mathematical embeddings — the original image is not stored after encoding.'),
+          ('What is mAP@50?','A standard AI benchmark — our model achieves ~80.9%, meaning it correctly identifies weapons with ~81% accuracy under test conditions.'),
+          ('Why is the live feed lagging?','Check your internet connection and make sure no other apps are using the camera. The system automatically reduces quality to maintain speed.'),
+          ('How do I stop the system?','Click "Stop System" on the Dashboard. The detection pipeline shuts down immediately.')
+        ] %}
+        <div class="faq-item reveal" onclick="this.classList.toggle('open')">
+          <div class="faq-q">{{ q }} <span class="faq-toggle">+</span></div>
+          <div class="faq-a">{{ a }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+  </div><!-- end content -->
+</div><!-- end manual-wrap -->
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.addEventListener('scroll', () => {
+    const fill = document.getElementById('sb-fill');
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    fill.style.width = (window.scrollY / total * 100) + '%';
+
+    let current = '';
+    document.querySelectorAll('.manual-section').forEach(s => {
+      if (window.scrollY >= s.offsetTop - 120) current = s.id;
+    });
+    document.querySelectorAll('.sb-link').forEach(l => {
+      l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+    });
+  }, {passive:true});
+</script>
+{% endblock %}

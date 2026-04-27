@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% block title %}Alerts — DroneAI SecureEye{% endblock %}
+
+{% block head %}
+<style>
+  .filter-bar {
+    display: flex;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 2px;
+    box-shadow: var(--shadow);
+  }
+
+  .filter-btn {
+    background: none;
+    border: none;
+    color: var(--text-2);
+    font-family: var(--font);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .filter-btn:hover { background: var(--bg); color: var(--text); }
+  .filter-btn.active { background: var(--text); color: #fff; }
+
+  .count-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+    box-shadow: var(--shadow);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  /* Search input */
+  .search-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 14px 9px 36px;
+    font-family: var(--font);
+    font-size: 0.82rem;
+    color: var(--text);
+    outline: none;
+    transition: border 0.2s, box-shadow 0.2s;
+    width: 240px;
+  }
+  .search-box:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(176,141,87,0.12); }
+
+  /* Table rows animation */
+  @keyframes row-in {
+    from { opacity:0; transform:translateY(8px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .snap-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .snap-btn:hover { background: var(--text); color: #fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="page-header fade-up" style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <div class="section-eyebrow">Threat Intelligence</div>
+      <h1 class="page-title">Alert History</h1>
+      <p class="page-subtitle">All detection events with GPS and snapshot data</p>
+    </div>
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterAlerts('all',this)">All</button>
+        <button class="filter-btn" onclick="filterAlerts('unknown_weapon',this)">🔴 Threats</button>
+        <button class="filter-btn" onclick="filterAlerts('known_weapon',this)">🟡 Armed</button>
+        <button class="filter-btn" onclick="filterAlerts('known',this)">🟢 Known</button>
+      </div>
+      <button class="btn-danger" onclick="clearAlerts()"><i data-feather="trash-2" style="width:13px;height:13px;"></i> Clear All</button>
+    </div>
+  </div>
+
+  <!-- COUNT CHIPS -->
+  <div style="display:flex; gap:0.75rem; margin-bottom:1.5rem; flex-wrap:wrap;" class="fade-up fade-up-1">
+    <div class="count-chip">
+      <span style="width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block;"></span>
+      Unknown + Weapon:
+      <span id="count-unknown-weapon" style="color:var(--red); font-weight:800;">0</span>
+    </div>
+    <div class="count-chip">
+      <span style="width:8px;height:8px;border-radius:50%;background:var(--yellow);display:inline-block;"></span>
+      Known + Weapon:
+      <span id="count-known-weapon" style="color:#a07000; font-weight:800;">0</span>
+    </div>
+    <div class="count-chip">
+      <span style="width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;"></span>
+      Known Person:
+      <span id="count-known" style="color:var(--green); font-weight:800;">0</span>
+    </div>
+  </div>
+
+  <!-- TABLE CARD -->
+  <div class="card" style="padding:0; overflow:hidden;" class="fade-up fade-up-2">
+    <div style="padding:1rem 1.5rem; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+      <div class="card-title" style="margin-bottom:0; display:flex; align-items:center; gap:6px;">
+        <i data-feather="bell" style="width:14px;height:14px; color:var(--gold);"></i> Detection Events
+      </div>
+      <div style="position:relative;">
+        <i data-feather="search" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); width:14px; height:14px; color:var(--text-3);"></i>
+        <input class="search-box" type="search" placeholder="Search alerts…" id="search-input" oninput="renderAlerts()" />
+      </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="data-table" id="alerts-table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Person</th>
+            <th>Weapon</th>
+            <th>Confidence</th>
+            <th>Timestamp</th>
+            <th>GPS</th>
+            <th>Snapshot</th>
+          </tr>
+        </thead>
+        <tbody id="alerts-body">
+          <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-label">Loading alerts…</div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- SNAPSHOT MODAL -->
+<div class="modal-backdrop" id="img-modal">
+  <div class="modal-box" style="max-width:680px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+      <div class="modal-title">📸 Detection Snapshot</div>
+      <button onclick="closeModal()" style="background:none; border:none; cursor:pointer; color:var(--text-2); font-size:1.1rem; line-height:1;">✕</button>
+    </div>
+    <img id="modal-img" src="" alt="Snapshot" style="width:100%; border-radius:10px; border:1px solid var(--border);" />
+    <div id="modal-meta" style="margin-top:0.75rem; font-size:0.8rem; color:var(--text-2); font-weight:500;"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let allAlerts = [];
+  let activeFilter = 'all';
+
+  // ── INFER alert type from CSV fields if `type` is missing/wrong ──
+  function inferType(a) {
+    // If type already set correctly, trust it
+    if (a.type === 'unknown_weapon' || a.type === 'known_weapon' || a.type === 'known') return a.type;
+
+    const hasWeapon = !!(a.weapon && a.weapon !== 'none' && a.weapon !== '' && a.weapon !== '—');
+    const name = (a.name || a.person || '').toLowerCase();
+    const isKnown = name && name !== 'unknown' && name !== '';
+
+    // Also check alert_type field (old CSV format)
+    const alert_type = (a.alert_type || '').toLowerCase();
+    if (alert_type.includes('weapon') && !isKnown) return 'unknown_weapon';
+    if (alert_type.includes('weapon') && isKnown)  return 'known_weapon';
+    if (isKnown && hasWeapon)  return 'known_weapon';
+    if (!isKnown && hasWeapon) return 'unknown_weapon';
+    if (isKnown)               return 'known';
+    return 'unknown_weapon'; // Unknown person without weapon still gets flagged
+  }
+
+  const typeCfg = {
+    'known':          { label:'Known',  badge:'badge-known',   icon:'🟢' },
+    'known_weapon':   { label:'Armed',  badge:'badge-armed',   icon:'🟡' },
+    'unknown_weapon': { label:'Threat', badge:'badge-threat',  icon:'🔴' },
+  };
+
+  async function fetchAlerts() {
+    try {
+      const r = await fetch('/api/alerts');
+      const d = await r.json();
+      const raw = d.alerts || d || [];
+      // Normalize: handle both old CSV format and new format
+      allAlerts = raw.map(a => ({
+        ...a,
+        name:       a.name   || a.person     || 'Unknown',
+        weapon:     a.weapon || a.alert_type || '—',
+        confidence: a.confidence || a.conf   || null,
+        timestamp:  a.timestamp,
+        lat:        a.lat || a.gps_lat,
+        lon:        a.lon || a.gps_lon,
+        type:       inferType(a),
+      }));
+      updateCounts();
+      renderAlerts();
+    } catch(e) {
+      document.getElementById('alerts-body').innerHTML =
+        `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">❌</div><div class="empty-label">Failed to load alerts</div></div></td></tr>`;
+    }
+  }
+
+  function updateCounts() {
+    document.getElementById('count-unknown-weapon').textContent = allAlerts.filter(a=>a.type==='unknown_weapon').length;
+    document.getElementById('count-known-weapon').textContent   = allAlerts.filter(a=>a.type==='known_weapon').length;
+    document.getElementById('count-known').textContent          = allAlerts.filter(a=>a.type==='known').length;
+  }
+
+  function renderAlerts() {
+    const search = document.getElementById('search-input').value.toLowerCase();
+    const filtered = allAlerts.filter(a => {
+      if (activeFilter !== 'all' && a.type !== activeFilter) return false;
+      if (search && !JSON.stringify(a).toLowerCase().includes(search)) return false;
+      return true;
+    });
+
+    const tbody = document.getElementById('alerts-body');
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-label">No alerts match the filter</div></div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((a, i) => {
+      const cfg  = typeCfg[a.type] || typeCfg['unknown_weapon'];
+      const time = a.timestamp ? new Date(a.timestamp).toLocaleString('en-IN') : '—';
+      const conf = a.confidence != null ? Math.round(parseFloat(a.confidence) * (parseFloat(a.confidence) > 1 ? 1 : 100)) + '%' : '—';
+      const gps  = (a.lat && a.lon)
+        ? `<a href="https://maps.google.com/?q=${a.lat},${a.lon}" target="_blank" class="snap-btn">📍 View</a>`
+        : `<span style="color:var(--text-3); font-size:0.75rem;">No GPS</span>`;
+      const snap = a.snapshot
+        ? `<button onclick="viewSnapshot('${a.snapshot}','${cfg.label}','${time}')" class="snap-btn">📸 View</button>`
+        : `<span style="color:var(--text-3); font-size:0.75rem;">None</span>`;
+
+      return `<tr style="animation:row-in 0.4s ease ${i*0.02}s both;">
+        <td><span class="badge ${cfg.badge}">${cfg.icon} ${cfg.label}</span></td>
+        <td style="font-weight:600; color:var(--text);">${a.name}</td>
+        <td style="color:var(--gold); font-weight:600;">${a.weapon && a.weapon !== '—' ? a.weapon : '<span style="color:var(--text-3)">None</span>'}</td>
+        <td style="font-weight:700; font-family:var(--mono); color:${parseFloat(conf)>80?'var(--green)':'var(--text-2)'};">${conf}</td>
+        <td style="color:var(--text-2); font-size:0.78rem;">${time}</td>
+        <td>${gps}</td>
+        <td>${snap}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterAlerts(type, btn) {
+    activeFilter = type;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderAlerts();
+  }
+
+  function viewSnapshot(path, label, time) {
+    document.getElementById('modal-img').src = '/snapshots/' + path.split('/').pop();
+    document.getElementById('modal-meta').innerHTML = `<strong>${label}</strong> · ${time}`;
+    document.getElementById('img-modal').classList.add('show');
+  }
+
+  function closeModal() { document.getElementById('img-modal').classList.remove('show'); }
+
+  document.getElementById('img-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  async function clearAlerts() {
+    if (!confirm('Clear all alerts? This cannot be undone.')) return;
+    try {
+      await fetch('/api/alerts/clear', { method:'POST' });
+      allAlerts = [];
+      updateCounts();
+      renderAlerts();
+    } catch(e) {}
+  }
+
+  fetchAlerts();
+  setInterval(fetchAlerts, 10000);
+</script>
+{% endblock %}

@@ -1,0 +1,404 @@
+{% extends "base.html" %}
+{% block title %}Dataset — DroneAI SecureEye{% endblock %}
+
+{% block head %}
+<style>
+  .person-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: all 0.25s var(--transition);
+    box-shadow: var(--shadow);
+    margin-bottom: 8px;
+  }
+  .person-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+  .person-avatar {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--gold), #e8c07a);
+    color: #fff;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .progress-wrap { height: 3px; background: var(--bg); border-radius: 2px; margin-top: 5px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--gold); border-radius: 2px; transition: width 0.6s var(--transition); }
+
+  /* Drop zone */
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s var(--transition);
+    background: var(--bg);
+  }
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--gold);
+    background: rgba(176,141,87,0.05);
+    transform: scale(1.01);
+  }
+
+  .drop-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+  .drop-title { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 0.4rem; }
+  .drop-sub { font-size: 0.82rem; color: var(--text-2); }
+
+  /* Step badge */
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px; height: 28px;
+    background: var(--gold);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* Preview images */
+  .preview-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 1rem;
+  }
+  .preview-img {
+    width: 64px; height: 64px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="page-header fade-up" style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <div class="section-eyebrow">Biometric Registry</div>
+      <h1 class="page-title">Person Dataset</h1>
+      <p class="page-subtitle">Add photos of people so the system can recognise them</p>
+    </div>
+    <button class="btn-primary" onclick="openAddModal()">
+      <i data-feather="user-plus" style="width:14px;height:14px;"></i> Add New Person
+    </button>
+  </div>
+
+  <!-- HOW IT WORKS BANNER -->
+  <div style="background:linear-gradient(135deg, rgba(176,141,87,0.08) 0%, rgba(176,141,87,0.03) 100%); border:1px solid rgba(176,141,87,0.2); border-radius:16px; padding:1.5rem 2rem; margin-bottom:1.5rem; display:flex; gap:2rem; flex-wrap:wrap;" class="fade-up fade-up-1">
+    <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:180px;">
+      <div class="step-badge">1</div>
+      <div>
+        <div style="font-size:0.82rem; font-weight:700; color:var(--text);">Add Person</div>
+        <div style="font-size:0.72rem; color:var(--text-2);">Enter their name</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:180px;">
+      <div class="step-badge">2</div>
+      <div>
+        <div style="font-size:0.82rem; font-weight:700; color:var(--text);">Upload Photos</div>
+        <div style="font-size:0.72rem; color:var(--text-2);">5–20 clear face photos work best</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:180px;">
+      <div class="step-badge">3</div>
+      <div>
+        <div style="font-size:0.82rem; font-weight:700; color:var(--text);">AI Encodes Faces</div>
+        <div style="font-size:0.72rem; color:var(--text-2);">Embeddings are saved automatically</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:180px;">
+      <div class="step-badge">4</div>
+      <div>
+        <div style="font-size:0.82rem; font-weight:700; color:var(--text);">System Recognises</div>
+        <div style="font-size:0.72rem; color:var(--text-2);">Live feed identifies them instantly</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 2fr; gap:1rem;" class="fade-up fade-up-2">
+
+    <!-- LEFT: STATS -->
+    <div class="card" style="height:fit-content;">
+      <div class="card-title">Database Stats</div>
+      <div style="margin-bottom:1.5rem;">
+        <div style="font-size:0.72rem; font-weight:600; color:var(--text-2); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.4rem;">Enrolled People</div>
+        <div style="font-size:3rem; font-weight:300; letter-spacing:-0.04em; color:var(--text); line-height:1;" id="db-count">—</div>
+      </div>
+      <div style="height:1px; background:var(--border); margin-bottom:1.2rem;"></div>
+      <div style="font-size:0.8rem; color:var(--text-2); line-height:1.6; margin-bottom:1rem;">
+        Each person gets 50+ face embeddings for high-accuracy recognition, even at different angles and lighting conditions.
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <span class="badge badge-neutral">Buffalo_L Engine</span>
+        <span class="badge badge-neutral">RTX CUDA</span>
+      </div>
+    </div>
+
+    <!-- RIGHT: PERSON LIST -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem;">
+        <div class="card-title" style="margin-bottom:0;">Enrolled People</div>
+        <div style="position:relative;">
+          <i data-feather="search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:var(--text-3);"></i>
+          <input class="form-input" style="padding-left:32px; width:180px;" type="search" placeholder="Filter people…" oninput="filterPersons(this.value)" />
+        </div>
+      </div>
+      <div id="persons-list" style="max-height:460px; overflow-y:auto;">
+        <div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-label">Loading…</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- UPLOAD SECTION (appears when person is selected) -->
+  <div class="card fade-up fade-up-3" id="upload-section" style="display:none; margin-top:1rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+      <div>
+        <div class="card-title" style="margin-bottom:0.25rem;">📸 Upload Photos for: <span id="upload-person-name" style="color:var(--gold);"></span></div>
+        <div style="font-size:0.8rem; color:var(--text-2);">Upload clear front-facing photos. More photos = better recognition accuracy.</div>
+      </div>
+      <button class="btn-secondary" onclick="cancelUpload()">✕ Cancel</button>
+    </div>
+
+    <div
+      class="drop-zone"
+      id="drop-zone"
+      onclick="document.getElementById('img-upload').click()"
+      ondragover="event.preventDefault(); this.classList.add('drag-over')"
+      ondragleave="this.classList.remove('drag-over')"
+      ondrop="handleDrop(event)"
+    >
+      <div class="drop-icon">📁</div>
+      <div class="drop-title">Tap to choose photos — or drag & drop here</div>
+      <div class="drop-sub">JPG or PNG · Multiple files supported · Face should be clearly visible</div>
+      <input type="file" id="img-upload" accept="image/*" multiple style="display:none" onchange="handleFiles(this.files)" />
+    </div>
+
+    <div class="preview-grid" id="upload-preview"></div>
+
+    <div style="display:flex; gap:0.75rem; margin-top:1.5rem; align-items:center;">
+      <button class="btn-primary" id="upload-btn" onclick="uploadImages()" disabled style="flex:1; justify-content:center; padding:13px;">
+        <i data-feather="zap" style="width:14px;height:14px;"></i>
+        <span id="upload-btn-label">Process &amp; Encode Faces</span>
+      </button>
+      <button class="btn-secondary" onclick="cancelUpload()">Cancel</button>
+    </div>
+
+    <!-- Progress bar (hidden until upload starts) -->
+    <div id="upload-progress-wrap" style="display:none; margin-top:1rem;">
+      <div style="font-size:0.78rem; font-weight:600; color:var(--text-2); margin-bottom:0.5rem;" id="upload-status">Processing…</div>
+      <div style="height:3px; background:var(--bg); border-radius:2px; overflow:hidden;">
+        <div id="upload-prog-bar" style="height:100%; background:var(--gold); width:0%; transition:width 0.4s;"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ADD PERSON MODAL -->
+<div class="modal-backdrop" id="add-modal">
+  <div class="modal-box">
+    <div class="modal-title">👤 Add New Person</div>
+    <p style="font-size:0.84rem; color:var(--text-2); margin-bottom:1.5rem; margin-top:0.3rem;">Enter the person's name. You'll upload their photos in the next step.</p>
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input class="form-input" type="text" id="new-person-name" placeholder="e.g. Sumit Pandey" />
+    </div>
+    <div style="display:flex; gap:0.75rem; margin-top:1.5rem;">
+      <button class="btn-secondary" onclick="closeAddModal()" style="flex:1;">Cancel</button>
+      <button class="btn-primary" onclick="createPerson()" style="flex:1; justify-content:center;">
+        <i data-feather="check" style="width:14px;height:14px;"></i> Create
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal-backdrop" id="delete-modal">
+  <div class="modal-box" style="border:1px solid rgba(230,0,25,0.2);">
+    <div class="modal-title" style="color:var(--red);">🗑 Remove Person</div>
+    <p style="font-size:0.84rem; color:var(--text-2); margin-top:0.3rem; margin-bottom:1.5rem;">
+      This will permanently delete <strong id="delete-name" style="color:var(--text);"></strong> and all their face data. This cannot be undone.
+    </p>
+    <div style="display:flex; gap:0.75rem;">
+      <button class="btn-secondary" onclick="closeDeleteModal()" style="flex:1;">Cancel</button>
+      <button class="btn-danger" onclick="confirmDelete()" style="flex:1; justify-content:center;">Remove Person</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let allPersons = [], uploadTarget = null, uploadFiles = [], pendingDelete = null;
+
+  async function fetchPersons() {
+    try {
+      const r = await fetch('/api/persons');
+      const d = await r.json();
+      allPersons = d.persons || d || [];
+      document.getElementById('db-count').textContent = allPersons.length;
+      renderPersons(allPersons);
+    } catch(e) {}
+  }
+
+  function renderPersons(persons) {
+    const list = document.getElementById('persons-list');
+    if (!persons.length) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-label">No people enrolled yet.<br><button class="btn-primary" onclick="openAddModal()" style="margin-top:1rem;">Add First Person</button></div></div>`;
+      return;
+    }
+    list.innerHTML = persons.map((p, i) => {
+      const embs = p.embeddings || p.images || 0;
+      const pct = Math.min(embs / 50 * 100, 100);
+      const quality = embs >= 30 ? '✅ Good' : embs >= 10 ? '⚠️ Add more photos' : '❌ Too few photos';
+      return `<div class="person-card" style="animation:fade-up-anim 0.4s ease ${i*0.04}s both;">
+        <div class="person-avatar">${p.name ? p.name[0].toUpperCase() : '?'}</div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-weight:700; font-size:0.9rem; color:var(--text);">${p.name}</div>
+          <div style="font-size:0.7rem; color:var(--text-2); margin-top:2px;">${embs} face encodings · ${quality}</div>
+          <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button onclick="startUpload('${p.name}')" class="btn-secondary" style="padding:6px 12px; font-size:0.72rem; border-radius:8px;">
+            <i data-feather="upload" style="width:12px;height:12px;"></i> Photos
+          </button>
+          <button onclick="openDeleteModal('${p.name}')" class="btn-danger" style="padding:6px 12px; font-size:0.72rem; border-radius:8px;">
+            <i data-feather="trash-2" style="width:12px;height:12px;"></i>
+          </button>
+        </div>
+      </div>`;
+    }).join('');
+    feather.replace({width:12,height:12,'stroke-width':2.5});
+  }
+
+  function filterPersons(q) {
+    renderPersons(allPersons.filter(p => p.name.toLowerCase().includes(q.toLowerCase())));
+  }
+
+  function openAddModal()  { document.getElementById('add-modal').classList.add('show'); setTimeout(()=>document.getElementById('new-person-name').focus(),100); }
+  function closeAddModal() { document.getElementById('add-modal').classList.remove('show'); }
+  function openDeleteModal(name) { pendingDelete=name; document.getElementById('delete-name').textContent=name; document.getElementById('delete-modal').classList.add('show'); }
+  function closeDeleteModal() { document.getElementById('delete-modal').classList.remove('show'); }
+
+  async function createPerson() {
+    const name = document.getElementById('new-person-name').value.trim();
+    if (!name) { document.getElementById('new-person-name').focus(); return; }
+    try {
+      const fd = new FormData(); fd.append('name', name);
+      const r = await fetch('/api/persons/create', { method:'POST', body:fd });
+      const d = await r.json();
+      if (d.status === 'created' || d.success) {
+        closeAddModal();
+        document.getElementById('new-person-name').value = '';
+        await fetchPersons();
+        startUpload(d.name || name);
+      }
+    } catch(e) { alert('Error creating person. Check server.'); }
+  }
+
+  function startUpload(name) {
+    uploadTarget = name;
+    document.getElementById('upload-person-name').textContent = name;
+    document.getElementById('upload-section').style.display = 'block';
+    document.getElementById('upload-preview').innerHTML = '';
+    document.getElementById('upload-btn').disabled = true;
+    document.getElementById('upload-progress-wrap').style.display = 'none';
+    document.getElementById('upload-section').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  function cancelUpload() {
+    uploadTarget = null; uploadFiles = [];
+    document.getElementById('upload-section').style.display = 'none';
+    document.getElementById('upload-preview').innerHTML = '';
+    document.getElementById('img-upload').value = '';
+  }
+
+  function handleFiles(files) {
+    uploadFiles = Array.from(files);
+    renderPreviews();
+  }
+
+  function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('drop-zone').classList.remove('drag-over');
+    handleFiles(e.dataTransfer.files);
+  }
+
+  function renderPreviews() {
+    const preview = document.getElementById('upload-preview');
+    preview.innerHTML = uploadFiles.map(f => {
+      const url = URL.createObjectURL(f);
+      return `<img class="preview-img" src="${url}" />`;
+    }).join('');
+    document.getElementById('upload-btn').disabled = uploadFiles.length === 0;
+    document.getElementById('upload-btn-label').textContent = `Process & Encode ${uploadFiles.length} Photo${uploadFiles.length!==1?'s':''}`;
+  }
+
+  async function uploadImages() {
+    if (!uploadTarget || !uploadFiles.length) return;
+    const btn = document.getElementById('upload-btn');
+    const prog = document.getElementById('upload-progress-wrap');
+    const bar  = document.getElementById('upload-prog-bar');
+    const status = document.getElementById('upload-status');
+
+    btn.disabled = true;
+    prog.style.display = 'block';
+    status.textContent = 'Uploading and encoding faces…';
+
+    // Animate progress bar
+    let p = 0;
+    const interval = setInterval(() => { p = Math.min(p + Math.random()*8, 85); bar.style.width = p + '%'; }, 200);
+
+    const fd = new FormData();
+    uploadFiles.forEach(f => fd.append('images', f));
+    try {
+      const r = await fetch(`/api/persons/${encodeURIComponent(uploadTarget)}/add_images`, { method:'POST', body:fd });
+      const d = await r.json();
+      clearInterval(interval);
+      bar.style.width = '100%';
+      if (d.saved > 0 || d.embeddings > 0) {
+        status.textContent = `✅ Done! ${d.saved || d.embeddings} faces encoded successfully.`;
+        status.style.color = 'var(--green)';
+        setTimeout(() => { cancelUpload(); fetchPersons(); }, 1500);
+      } else {
+        status.textContent = '⚠️ No faces detected. Please use clear front-facing photos.';
+        status.style.color = 'var(--red)';
+        btn.disabled = false;
+      }
+    } catch(e) {
+      clearInterval(interval);
+      status.textContent = '❌ Upload failed. Check server.';
+      status.style.color = 'var(--red)';
+      btn.disabled = false;
+    }
+  }
+
+  async function confirmDelete() {
+    if (!pendingDelete) return;
+    try {
+      const r = await fetch(`/api/persons/${encodeURIComponent(pendingDelete)}/delete`, { method:'POST' });
+      const d = await r.json();
+      closeDeleteModal();
+      fetchPersons();
+    } catch(e) {}
+  }
+
+  // Enter key on name input
+  document.getElementById('new-person-name')?.addEventListener('keydown', e => { if (e.key==='Enter') createPerson(); });
+
+  fetchPersons();
+</script>
+{% endblock %}

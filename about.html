@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+{% block title %}About — DroneAI SecureEye{% endblock %}
+
+{% block head %}
+<style>
+  /* Hero */
+  .about-hero {
+    min-height: 88vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    background: linear-gradient(180deg, #fff 0%, var(--bg) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 40% at 50% 60%, rgba(176,141,87,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.2em; color: var(--gold); margin-bottom: 1.5rem;
+  }
+
+  .hero-title {
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 0.92;
+    color: var(--text);
+    margin-bottom: 1.75rem;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    color: var(--text-2);
+    max-width: 560px;
+    line-height: 1.65;
+    margin-bottom: 3.5rem;
+  }
+
+  .hero-stats {
+    display: flex; gap: 4rem; flex-wrap: wrap; justify-content: center;
+  }
+
+  .hstat-val {
+    font-size: 2.8rem; font-weight: 300;
+    letter-spacing: -0.04em; color: var(--text);
+    display: block; line-height: 1;
+  }
+
+  .hstat-lbl {
+    font-size: 0.65rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.15em;
+    color: var(--text-3); margin-top: 0.5rem; display: block;
+  }
+
+  /* Sections */
+  .story-section {
+    padding: 7rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .story-eyebrow {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.2em; color: var(--gold); margin-bottom: 1rem; display: block;
+  }
+
+  .story-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+  }
+
+  .story-body {
+    font-size: 1rem; color: var(--text-2); line-height: 1.75;
+    max-width: 640px;
+  }
+
+  /* Feature cards */
+  .feat-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem;
+    margin-top: 3.5rem;
+  }
+
+  .feat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 2.25rem;
+    box-shadow: var(--shadow);
+    transition: all 0.4s var(--transition);
+  }
+  .feat-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); border-color: rgba(176,141,87,0.3); }
+
+  .feat-icon { font-size: 1.5rem; margin-bottom: 1rem; display: block; }
+  .feat-title { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 0.6rem; }
+  .feat-desc { font-size: 0.82rem; color: var(--text-2); line-height: 1.65; }
+
+  /* Pipeline */
+  .pipeline-grid {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  .pipe-step {
+    padding: 1.75rem;
+    border-left: 2px solid var(--border);
+    transition: border-color 0.3s;
+  }
+  .pipe-step:hover { border-color: var(--gold); }
+
+  .pipe-num { font-size: 0.68rem; font-weight: 800; color: var(--gold); margin-bottom: 0.75rem; display: block; letter-spacing: 0.1em; }
+
+  /* Metric bars */
+  .metric-wrap { margin-bottom: 1.5rem; }
+  .metric-header { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.78rem; font-weight: 600; color: var(--text-2); }
+  .metric-track { height: 3px; background: var(--bg); border-radius: 2px; overflow: hidden; }
+  .metric-fill { height: 100%; background: var(--gold); width: 0; transition: width 1.4s var(--transition); border-radius: 2px; }
+
+  /* Team */
+  .team-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-top: 2rem; }
+  .team-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+    transition: transform 0.3s var(--transition);
+  }
+  .team-card:hover { transform: translateY(-4px); }
+
+  .team-avatar {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, var(--gold), #e8c07a);
+    color: #fff;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.1rem;
+    margin: 0 auto 1rem;
+  }
+
+  .team-name { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+  .team-role { font-size: 0.72rem; color: var(--text-2); margin-top: 0.25rem; }
+
+  /* CTA */
+  .about-cta {
+    background: var(--bg-dark);
+    border-radius: 24px;
+    padding: 5rem 2rem;
+    text-align: center;
+    margin: 4rem 0;
+  }
+
+  @media(max-width:900px) {
+    .feat-grid, .pipeline-grid, .team-grid { grid-template-columns: 1fr 1fr; }
+    .hero-stats { gap: 2rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="about-hero">
+  <div class="hero-eyebrow reveal">Academic Project · SIT Pune · 2026</div>
+  <h1 class="hero-title reveal">DroneAI<br>SecureEye</h1>
+  <p class="hero-sub reveal">Next-generation aerial surveillance. Real-time computer vision fused with autonomous tracking for advanced tactical intelligence.</p>
+  <div class="hero-stats reveal">
+    <div><span class="hstat-val">80.9%</span><span class="hstat-lbl">mAP@50</span></div>
+    <div><span class="hstat-val">22K+</span><span class="hstat-lbl">Data Samples</span></div>
+    <div><span class="hstat-val">45ms</span><span class="hstat-lbl">Latency</span></div>
+    <div><span class="hstat-val">82.3%</span><span class="hstat-lbl">Recall</span></div>
+  </div>
+</section>
+
+<div class="container">
+
+  <!-- CAPABILITIES -->
+  <section class="story-section">
+    <div class="reveal">
+      <span class="story-eyebrow">Capabilities</span>
+      <h2 class="story-title">Mission Profile</h2>
+      <p class="story-body">DroneAI delivers an end-to-end tactical ecosystem — translating raw optical data into actionable intelligence within milliseconds.</p>
+    </div>
+    <div class="feat-grid">
+      {% for icon, title, desc in [
+        ('🧠','Biometric Index','InsightFace Buffalo_L CUDA. High-precision identification via 512D neural embeddings.'),
+        ('🔫','Tactical Detection','Custom YOLOv8m trained for concealed and open weapon classification.'),
+        ('📡','Neural Tracking','Kalman Filter integration for persistent target lock across dynamic frames.'),
+        ('🌐','Stream Matrix','Low-latency telemetry broadcasting via encrypted Cloudflare tunnels.'),
+        ('⚡','Rapid Response','Automated Telegram intelligence firing within 500ms of high-risk detection.'),
+        ('📊','Command Portal','Unified analytics for pattern recognition and subject management.')
+      ] %}
+      <div class="feat-card reveal">
+        <span class="feat-icon">{{ icon }}</span>
+        <div class="feat-title">{{ title }}</div>
+        <div class="feat-desc">{{ desc }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- PIPELINE -->
+  <section class="story-section">
+    <div class="reveal">
+      <span class="story-eyebrow">Architecture</span>
+      <h2 class="story-title">Operational Pipeline</h2>
+    </div>
+    <div class="pipeline-grid">
+      {% for num, label, desc in [
+        ('01','Acquisition','High-speed frame capture with background buffer management.'),
+        ('02','Neural Process','Parallel YOLO + InsightFace on RTX CUDA cores.'),
+        ('03','Verification','Multi-zoom voting eliminates environmental false positives.'),
+        ('04','Dissemination','Instant alert firing to mobile terminals and dashboard.')
+      ] %}
+      <div class="pipe-step reveal">
+        <span class="pipe-num">{{ num }}</span>
+        <div class="feat-title">{{ label }}</div>
+        <p class="feat-desc">{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- METRICS + TEAM -->
+  <section class="story-section">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:start;">
+      <div class="reveal">
+        <span class="story-eyebrow">Efficiency</span>
+        <h2 class="story-title" style="font-size:2rem;">Model Metrics</h2>
+        <div style="margin-top:2.5rem;">
+          {% for label, val, pct in [
+            ('Precision Index','79.3%',79.3),
+            ('Recall Accuracy','82.3%',82.3),
+            ('mAP@50 Benchmark','80.9%',80.9),
+            ('F1 Neural Score','80.8%',80.8)
+          ] %}
+          <div class="metric-wrap" data-pct="{{ pct }}">
+            <div class="metric-header"><span>{{ label }}</span><span style="color:var(--text); font-weight:800;">{{ val }}</span></div>
+            <div class="metric-track"><div class="metric-fill"></div></div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="reveal">
+        <span class="story-eyebrow">Team DroneSecure</span>
+        <h2 class="story-title" style="font-size:2rem;">Engineering</h2>
+        <div class="team-grid" style="grid-template-columns:1fr 1fr; margin-top:1.5rem;">
+          {% for init, name, role in [
+            ('SP','Sumit Pandey','Lead AI/ML'),
+            ('SB','Saurabh Bihani','Hardware Systems'),
+            ('AS','Akalp Sarkar','Vision Engineer'),
+            ('SW','Swayam Patel','Systems Architect')
+          ] %}
+          <div class="team-card">
+            <div class="team-avatar">{{ init }}</div>
+            <div class="team-name">{{ name }}</div>
+            <div class="team-role">{{ role }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="about-cta reveal">
+    <span style="font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.2em; color:var(--gold); display:block; margin-bottom:1rem;">SIT Pune Academic Submission</span>
+    <h3 style="font-size:2rem; font-weight:800; letter-spacing:-0.03em; color:#fff; margin-bottom:1rem;">Built with passion.<br>Powered by AI.</h3>
+    <p style="color:rgba(255,255,255,0.45); font-size:0.88rem; max-width:500px; margin:0 auto 2.5rem; line-height:1.65;">
+      Mentored by the Faculty of Electronics and Telecommunication. Built using Ultralytics YOLO, InsightFace, and NVIDIA CUDA.
+    </p>
+    <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+      <a href="/dashboard" class="btn-primary" style="background:#fff; color:#000;">Enter Portal</a>
+      <a href="/manual" class="btn-secondary" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2); color:#fff;">User Manual</a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Metric bar animation on scroll
+  const metricBars = document.querySelectorAll('.metric-wrap');
+  const barObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const fill = e.target.querySelector('.metric-fill');
+        setTimeout(() => { fill.style.width = e.target.dataset.pct + '%'; }, 200);
+      }
+    });
+  }, { threshold: 0.5 });
+  metricBars.forEach(el => barObs.observe(el));
+</script>
+{% endblock %}

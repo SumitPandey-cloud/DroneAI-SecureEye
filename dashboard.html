@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — DroneAI SecureEye{% endblock %}
+
+{% block head %}
+<style>
+  .live-frame {
+    background: #000;
+    aspect-ratio: 16/9;
+    border-radius: 14px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+
+  .live-frame img { width: 100%; height: 100%; object-fit: cover; }
+
+  .live-badge {
+    position: absolute; top: 12px; left: 12px;
+    background: var(--red);
+    color: #fff;
+    font-size: 0.6rem; font-weight: 800;
+    padding: 3px 8px; border-radius: 5px;
+    letter-spacing: 1px; text-transform: uppercase;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .live-badge::before {
+    content: '';
+    width: 5px; height: 5px; border-radius: 50%;
+    background: #fff;
+    animation: blink 1.2s ease infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+
+  .standby-overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+    z-index: 5;
+  }
+
+  .activate-btn {
+    background: var(--text);
+    color: #fff;
+    border: none;
+    border-radius: 980px;
+    padding: 12px 28px;
+    font-family: var(--font);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s var(--transition);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .activate-btn:hover { background: #3a3a3c; transform: scale(1.04); }
+  .activate-btn.running { background: rgba(230,0,25,0.15); color: var(--red); }
+
+  .detection-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    transition: background 0.2s;
+    border: 1px solid var(--border);
+  }
+  .detection-item:hover { background: #ebebed; }
+
+  .det-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .quick-action {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 600;
+    transition: all 0.25s var(--transition);
+  }
+  .quick-action:hover { background: var(--text); color: #fff; transform: translateY(-2px); }
+  .quick-action .qa-icon { font-size: 1.1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="page-header fade-up" style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <div class="section-eyebrow">Command Center</div>
+      <h1 class="page-title">Mission Dashboard</h1>
+      <p class="page-subtitle">Real-time surveillance intelligence overview</p>
+    </div>
+    <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+      <div id="live-clock" style="font-family:var(--mono); font-size:1rem; font-weight:500; color:var(--gold); letter-spacing:0.05em;"></div>
+      <button class="activate-btn" id="activate-btn" onclick="toggleSystem()">
+        <span id="activate-label">⚡ Activate System</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- STATS ROW -->
+  <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1.5rem;" class="fade-up fade-up-1">
+    <div class="stat-card">
+      <div class="stat-label">Enrolled Persons</div>
+      <div class="stat-value" id="stat-persons">—</div>
+      <div class="stat-sub" style="color:var(--gold);">Face DB Active</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Alerts</div>
+      <div class="stat-value" id="stat-alerts">—</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Threat Events</div>
+      <div class="stat-value" id="stat-threats" style="color:var(--red);">—</div>
+      <div class="stat-sub" style="color:var(--red);">Weapons detected</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">System Status</div>
+      <div class="stat-value" id="stat-status" style="font-size:1.1rem; font-weight:700; letter-spacing:0.02em; color:var(--red); margin-top:6px;">OFFLINE</div>
+      <div class="stat-sub">Detection pipeline</div>
+    </div>
+  </div>
+
+  <!-- MAIN ROW -->
+  <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:1rem; margin-bottom:1rem;" class="fade-up fade-up-2">
+
+    <!-- LIVE FEED -->
+    <div class="card" style="padding:1rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+        <div class="card-title" style="margin-bottom:0;">📡 Live Camera Feed</div>
+        <span id="feed-fps" style="color:var(--green); font-family:var(--mono); font-size:0.75rem; font-weight:600;"></span>
+      </div>
+      <div class="live-frame">
+        <img id="live-img" src="" alt="" />
+        <div class="live-badge">LIVE</div>
+        <div class="standby-overlay" id="feed-offline">
+          <div style="font-size:2.5rem; opacity:0.2; margin-bottom:1rem;">🛸</div>
+          <div style="color:rgba(255,255,255,0.35); font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.15em;">System Standby</div>
+          <div style="color:rgba(255,255,255,0.2); font-size:0.72rem; margin-top:0.5rem;">Activate system to start feed</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT DETECTIONS -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <div class="card-title" style="margin-bottom:0;">⚡ Recent Detections</div>
+        <a href="/alerts" style="color:var(--gold); font-size:0.75rem; text-decoration:none; font-weight:700; display:flex; align-items:center; gap:4px;">View All <i data-feather="arrow-right" style="width:12px;height:12px;"></i></a>
+      </div>
+      <div id="recent-detections">
+        <div class="empty-state" style="padding:2rem 0;">
+          <div class="empty-icon">📋</div>
+          <div class="empty-label">No recent activity</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;" class="fade-up fade-up-3">
+
+    <!-- ACTIVE TRACKS -->
+    <div class="card">
+      <div class="card-title">🎯 Active Tracks</div>
+      <div id="live-detections-panel">
+        <div class="empty-state" style="padding:1.5rem 0;">
+          <div class="empty-icon" style="font-size:1.5rem;">📡</div>
+          <div class="empty-label">Waiting for active feed…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="card">
+      <div class="card-title">⚙️ Quick Actions</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+        <a href="/live" class="quick-action"><span class="qa-icon">📹</span> Live Feed</a>
+        <a href="/alerts" class="quick-action"><span class="qa-icon">🔔</span> View Alerts</a>
+        <a href="/dataset" class="quick-action"><span class="qa-icon">👤</span> Manage People</a>
+        <a href="/statistics" class="quick-action"><span class="qa-icon">📊</span> Analytics</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let systemRunning = false;
+
+  function updateClock() {
+    const el = document.getElementById('live-clock');
+    if (el) el.textContent = new Date().toLocaleTimeString('en-GB', {hour12:false});
+  }
+  setInterval(updateClock, 1000); updateClock();
+
+  async function refreshStatus() {
+    try {
+      const r = await fetch('/api/system/status');
+      if (!r.ok) throw new Error();
+      const d = await r.json();
+      systemRunning = !!d.running;
+
+      const btn = document.getElementById('activate-btn');
+      const label = document.getElementById('activate-label');
+      const sv = document.getElementById('stat-status');
+      const overlay = document.getElementById('feed-offline');
+
+      if (systemRunning) {
+        btn.classList.add('running');
+        label.textContent = '⏹ Stop System';
+        sv.textContent = 'ACTIVE'; sv.style.color = 'var(--green)';
+        if (overlay) overlay.style.display = 'none';
+        if (!window.dashFeedInterval) startDashPolling();
+      } else {
+        btn.classList.remove('running');
+        label.textContent = '⚡ Activate System';
+        sv.textContent = 'OFFLINE'; sv.style.color = 'var(--red)';
+        if (overlay) overlay.style.display = 'flex';
+        const img = document.getElementById('live-img');
+        if (img) img.src = '';
+        stopDashPolling();
+      }
+
+      const sr = await fetch('/api/stats');
+      const sd = await sr.json();
+      document.getElementById('stat-persons').textContent = sd.persons ?? 0;
+      document.getElementById('stat-alerts').textContent  = sd.alerts  ?? 0;
+      document.getElementById('stat-threats').textContent = sd.threats ?? 0;
+    } catch(e) {}
+  }
+
+  async function toggleSystem() {
+    const endpoint = systemRunning ? '/api/system/stop' : '/api/system/start';
+    const btn = document.getElementById('activate-btn');
+    btn.disabled = true; btn.style.opacity = '0.5';
+    try {
+      await fetch(endpoint, { method:'POST' });
+      setTimeout(refreshStatus, 1000);
+    } catch(e) { alert('Command failed. Check Python server.'); }
+    finally { btn.disabled = false; btn.style.opacity = '1'; }
+  }
+
+  function startDashPolling() {
+    window.dashFeedInterval = setInterval(async () => {
+      try {
+        const r = await fetch('/api/video_feed');
+        const d = await r.json();
+        if (d.frame) document.getElementById('live-img').src = d.frame;
+      } catch(e) {}
+    }, 200);
+  }
+
+  function stopDashPolling() {
+    if (window.dashFeedInterval) { clearInterval(window.dashFeedInterval); window.dashFeedInterval = null; }
+  }
+
+  refreshStatus();
+  setInterval(refreshStatus, 5000);
+  feather.replace({ width: 13, height: 13, 'stroke-width': 2.5 });
+</script>
+{% endblock %}
