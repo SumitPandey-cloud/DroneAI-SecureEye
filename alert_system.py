@@ -1,4 +1,5 @@
 # alert_system.py
+import os
 import requests
 import cv2
 import time
@@ -7,8 +8,8 @@ import threading
 from pathlib import Path
 from datetime import datetime
 
-BOT_TOKEN = "8257402898:AAGWdmfOF5V8jHIeqBh8oOgtP4S_EZPK61o"
-CHAT_ID   = "5084202930"
+BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+CHAT_ID   = os.environ.get("TELEGRAM_CHAT_ID", "")
 
 BASE     = Path("C:/Users/rajku/Desktop/FaceSystem")
 SNAP_DIR = BASE / "snapshots"
@@ -78,6 +79,9 @@ def _send_location(lat, lon):
         print(f"[TELEGRAM] Location error: {e}")
 
 def _send_all(snap, msg, lat, lon):
+    if not BOT_TOKEN or not CHAT_ID:
+        print("[TELEGRAM] Skipped: set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID")
+        return
     _send_photo(snap, caption=msg[:200])
     _send_message(msg)
     if lat != 0.0 or lon != 0.0:

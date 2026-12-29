@@ -12,8 +12,6 @@ weapon detection, and intelligent threat alerting — accessible from anywhere.*
 
 
 
-![Dashboard Preview](docs/dashboard_preview.png)
-
 </div>
 
 ---
@@ -90,11 +88,11 @@ remotely via a Cloudflare HTTPS tunnel.
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/YOUR_USERNAME/DroneAI-SecureEye.git
+git clone https://github.com/SumitPandey-cloud/DroneAI-SecureEye.git
 cd DroneAI-SecureEye
 
 # 2. Install dependencies
-pip install -r requirements.txt
+pip install -r requirement.txt
 
 # 3. Download the weapon detection model
 # Place weapon_best.pt in: weapon/models/weapon_best.pt
@@ -112,12 +110,18 @@ cloudflared.exe tunnel run YOUR_TUNNEL_NAME
 # Remote: https://your-domain.co.in
 ```
 
-### Default Credentials
+### Credentials
 
-Username: admin
-Password: drone2026
+No passwords or keys are stored in the code. Set these environment variables before starting the server:
 
-> ⚠️ Change these immediately in `web/auth.py` before deployment
+| Variable | Purpose |
+|----------|---------|
+| `SECUREEYE_USERS` | Dashboard logins, as `name:password,name:password`. Nobody can log in without it. |
+| `FLASK_SECRET_KEY` | Signs login sessions. Use a long random value. |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Telegram alerts. Alerts are skipped if either is missing. |
+| `ROBOFLOW_API_KEY` | Only needed for `download_plate_model.py`. |
+
+Never commit real values.
 
 ---
 
@@ -189,12 +193,12 @@ DroneAI-SecureEye/
 
 ## Team
 
-| Name | PRN | Role |
-|------|-----|------|
-| Sumit Pandey | 23070123133 | Lead Developer — AI Pipeline, Backend, Deployment |
-| Saurabh Bihani | 23070123166 | Hardware Engineer — Embedded Systems, UAV/Vehicle |
-| Akalp Sarkar | 23070123116 | CV Engineer — Dataset, Model Training |
-| Swayam Patel | 23070123165 | Systems Engineer — API, Frontend, Testing |
+| Name | Role |
+|------|------|
+| Sumit Pandey | Lead Developer — AI Pipeline, Backend, Deployment |
+| Saurabh Bihani | Hardware Engineer — Embedded Systems, UAV/Vehicle |
+| Akalp Sarkar | CV Engineer — Dataset, Model Training |
+| Swayam Patel | Systems Engineer — API, Frontend, Testing |
 
 **Symbiosis Institute of Technology, Pune**
 Department of Computer Science and Engineering — 2026

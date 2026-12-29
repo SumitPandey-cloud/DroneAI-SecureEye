@@ -1,4 +1,4 @@
-import sys, os, threading, traceback
+import sys, os, secrets, threading, traceback
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from flask import Flask, render_template, redirect, url_for, session, jsonify
@@ -10,7 +10,8 @@ app = Flask(
     template_folder=os.path.join(BASE_DIR, "templates"),
     static_folder=os.path.join(BASE_DIR, "static")
 )
-app.secret_key = "dronesecurity2026"
+# Without FLASK_SECRET_KEY, everyone is logged out when the server restarts.
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
 
 system_state = {"running": False, "thread": None}
 

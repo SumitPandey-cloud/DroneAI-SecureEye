@@ -1,19 +1,28 @@
+import hmac
+import os
+
 from flask import Blueprint, render_template, request, \
                  redirect, url_for, session, flash
 
 auth_bp = Blueprint("auth", __name__)
 
-USERS = {
-    "admin": "drone2026",
-    "rajku": "secure123"
-}
+def _load_users(value):
+    """Read "name:password,name:password" from the environment."""
+    users = {}
+    for entry in value.split(","):
+        name, _, password = entry.strip().partition(":")
+        if name and password:
+            users[name] = password
+    return users
+
+USERS = _load_users(os.environ.get("SECUREEYE_USERS", ""))
 
 @auth_bp.route("/login", methods=["GET","POST"])
 def login():
     if request.method == "POST":
         username = request.form.get("username","").strip()
         password = request.form.get("password","").strip()
-        if username in USERS and USERS[username] == password:
+        if username in USERS and hmac.compare_digest(USERS[username].encode(), password.encode()):
             session["user"] = username
             return redirect("/loading")   # ✅ CHANGED HERE
         flash("Invalid credentials")
