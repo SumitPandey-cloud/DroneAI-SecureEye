@@ -7,10 +7,11 @@ import pickle
 import numpy as np
 from pathlib import Path
 from gpu_init import get_model
+from paths import BASE
 import time
 
 # ── Settings ────────────────────────────────────────────────
-DB_PATH        = Path("C:/Users/rajku/Desktop/FaceSystem/face_db.pkl")
+DB_PATH        = BASE / "face_db.pkl"
 SIMILARITY_THR = 0.35    # lower = stricter match
 UNKNOWN_LABEL  = "Unknown"
 FRAME_SKIP     = 2        # detect every N frames for speed

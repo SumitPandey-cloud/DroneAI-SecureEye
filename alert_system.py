@@ -11,7 +11,7 @@ from datetime import datetime
 BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 CHAT_ID   = os.environ.get("TELEGRAM_CHAT_ID", "")
 
-BASE     = Path("C:/Users/rajku/Desktop/FaceSystem")
+from paths import BASE
 SNAP_DIR = BASE / "snapshots"
 LOG_FILE = BASE / "logs" / "detection_log.csv"
 SNAP_DIR.mkdir(parents=True, exist_ok=True)

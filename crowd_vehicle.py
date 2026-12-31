@@ -10,7 +10,7 @@ import easyocr
 from ultralytics import YOLO
 from pathlib import Path
 
-BASE = Path("C:/Users/rajku/Desktop/FaceSystem")
+from paths import BASE
 
 CROWD_THRESHOLD = 8
 

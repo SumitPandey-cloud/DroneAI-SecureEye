@@ -94,12 +94,10 @@ cd DroneAI-SecureEye
 # 2. Install dependencies
 pip install -r requirement.txt
 
-# 3. Download the weapon detection model
-# Place weapon_best.pt in: weapon/models/weapon_best.pt
-# (Download link in Releases section)
+# 3. Add the weapon detection model
+# Place weapon_best.pt in the data folder (see below), at weapon/models/weapon_best.pt
 
-# 4. Start the Flask server
-cd web
+# 4. Set the logins (see Credentials below), then start the Flask server
 python app.py
 
 # 5. Start Cloudflare tunnel (optional, for remote access)
@@ -109,6 +107,10 @@ cloudflared.exe tunnel run YOUR_TUNNEL_NAME
 # Local:  http://localhost:5000
 # Remote: https://your-domain.co.in
 ```
+
+### Data folder
+
+Photos, the face database, models, logs and snapshots are kept outside the code, in `Desktop/FaceSystem` in your home folder. To use another folder, set `SECUREEYE_HOME` to its full path before starting.
 
 ### Credentials
 
@@ -154,25 +156,32 @@ Never commit real values.
 
 ## Project Structure
 
+```
 DroneAI-SecureEye/
+├── app.py                 # Flask app and pages
+├── auth.py                # Login and logout
+├── api.py                 # REST API
+├── paths.py               # Location of the data folder
 ├── combined_run.py        # Main AI detection pipeline
 ├── alert_system.py        # Telegram + alert dispatch
 ├── shared_state.py        # Thread-safe frame/detection store
 ├── shared_alerts.py       # Sub-500ms alert cache
-├── weapon_config.py       # Detection thresholds
 ├── crowd_vehicle.py       # Crowd + vehicle detection
-├── web/
-│   ├── app.py             # Flask application factory
-│   ├── auth.py            # Authentication routes
-│   └── api.py             # REST API (14 endpoints)
-├── templates/             # Jinja2 HTML templates
-│   ├── dashboard.html     # Mission control
-│   ├── live.html          # Full-screen feed
-│   ├── alerts.html        # Detection history
-│   └── ...
-├── static/css/style.css   # UI stylesheet
-├── requirements.txt
+├── weapon_*.py            # Weapon data, training and detection
+├── *.html                 # Page templates, used by app.py
+├── tests/                 # Tests for the web app
+├── requirement.txt
 └── README.md
+```
+
+### Run the tests
+
+The tests need no GPU, camera or model:
+
+```bash
+pip install flask numpy opencv-python pytest
+python -m pytest
+```
 
 ---
 

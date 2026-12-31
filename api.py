@@ -6,7 +6,7 @@ from datetime import datetime
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-BASE        = Path("C:/Users/rajku/Desktop/FaceSystem")
+from paths import BASE
 DATASET_DIR = BASE / "dataset"
 DB_PATH     = BASE / "face_db.pkl"
 LOG_FILE    = BASE / "logs" / "detection_log.csv"

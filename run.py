@@ -23,7 +23,7 @@ os.environ["ORT_TENSORRT_FP16_ENABLE"] = "1"
 # ════════════════════════════════════════════════════════════
 #  PATHS & CONFIG
 # ════════════════════════════════════════════════════════════
-BASE        = Path("C:/Users/rajku/Desktop/FaceSystem")
+from paths import BASE
 DATASET_DIR = BASE / "dataset"
 DB_PATH     = BASE / "face_db.pkl"
 DATASET_DIR.mkdir(parents=True, exist_ok=True)

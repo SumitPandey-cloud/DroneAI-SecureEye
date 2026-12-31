@@ -5,7 +5,7 @@ import shutil
 import yaml
 from pathlib import Path
 
-BASE        = Path("C:/Users/rajku/Desktop/FaceSystem")
+from paths import BASE
 NEW_ZIPS    = BASE / "weapon" / "new_dataset"
 EXTRACT_DIR = NEW_ZIPS / "extracted"
 MERGED_DIR  = BASE / "weapon" / "dataset" / "augmented"

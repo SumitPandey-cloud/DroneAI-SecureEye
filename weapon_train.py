@@ -8,7 +8,7 @@ from pathlib import Path
 
 os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 
-BASE       = Path("C:/Users/rajku/Desktop/FaceSystem")
+from paths import BASE
 RUNS_DIR   = BASE / "weapon" / "runs"
 MODELS_DIR = BASE / "weapon" / "models"
 YAML_PATH  = BASE / "weapon_data.yaml"

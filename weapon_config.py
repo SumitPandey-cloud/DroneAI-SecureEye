@@ -3,7 +3,7 @@
 from pathlib import Path
 import torch
 
-BASE        = Path("C:/Users/rajku/Desktop/FaceSystem")
+from paths import BASE
 WEAPON_DIR  = BASE / "weapon"
 DATASET_DIR = WEAPON_DIR / "dataset"
 RUNS_DIR    = WEAPON_DIR / "runs"

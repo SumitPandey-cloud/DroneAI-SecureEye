@@ -8,9 +8,10 @@ import numpy as np
 from pathlib import Path
 from tkinter import Tk, filedialog
 from gpu_init import get_model
+from paths import BASE
 import time
 
-DB_PATH        = Path("C:/Users/rajku/Desktop/FaceSystem/face_db.pkl")
+DB_PATH        = BASE / "face_db.pkl"
 SIMILARITY_THR = 0.35
 UNKNOWN_LABEL  = "Unknown"
 FONT           = cv2.FONT_HERSHEY_SIMPLEX
@@ -115,7 +116,7 @@ def run_image():
     cv2.putText(result, f"RTX 3050 | Buffalo_L | {elapsed:.2f}s",
                 (10, h-15), FONT, 0.6, (100,255,100), 2)
 
-    out_path = Path("C:/Users/rajku/Desktop/FaceSystem") / f"result_{Path(path).stem}.jpg"
+    out_path = BASE / f"result_{Path(path).stem}.jpg"
     cv2.imwrite(str(out_path), result, [cv2.IMWRITE_JPEG_QUALITY, 95])
     print(f"[SAVED] Result → {out_path}")
 

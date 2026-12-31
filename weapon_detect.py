@@ -8,6 +8,7 @@ import threading
 import queue
 from pathlib import Path
 from tkinter import Tk, filedialog
+from paths import BASE
 from weapon_confirm import confirm_detection
 from weapon_config import (CLASSES, LIVE_CONF,
                            TRACK_FRAMES_TO_CONFIRM,
@@ -15,7 +16,7 @@ from weapon_config import (CLASSES, LIVE_CONF,
                            IOU_TRACK_THRESH)
 
 FONT       = cv2.FONT_HERSHEY_SIMPLEX
-MODEL_PATH = Path("C:/Users/rajku/Desktop/FaceSystem/weapon/models/weapon_best.pt")
+MODEL_PATH = BASE / "weapon" / "models" / "weapon_best.pt"
 _clahe     = cv2.createCLAHE(clipLimit=2.5, tileGridSize=(8,8))
 
 # ════════════════════════════════════════════════════════════

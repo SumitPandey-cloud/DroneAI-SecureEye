@@ -1,7 +1,6 @@
-from pathlib import Path
+from paths import BASE
 
-DESKTOP     = Path("C:/Users/rajku/Desktop/FaceSystem")
-DATASET_DIR = DESKTOP / "dataset"
+DATASET_DIR = BASE / "dataset"
 DATASET_DIR.mkdir(parents=True, exist_ok=True)
 
 MIN_LOCAL_IMGS = 5

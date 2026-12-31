@@ -1,13 +1,11 @@
 import sys, os, secrets, threading, traceback
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
 from flask import Flask, render_template, redirect, url_for, session, jsonify
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(
     __name__,
-    template_folder=os.path.join(BASE_DIR, "templates"),
+    template_folder=BASE_DIR,  # the HTML pages sit next to this file
     static_folder=os.path.join(BASE_DIR, "static")
 )
 # Without FLASK_SECRET_KEY, everyone is logged out when the server restarts.

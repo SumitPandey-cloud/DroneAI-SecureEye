@@ -15,7 +15,7 @@ os.environ["CUDA_VISIBLE_DEVICES"]      = "0"
 os.environ["ORT_TENSORRT_FP16_ENABLE"] = "1"
 
 FONT = cv2.FONT_HERSHEY_SIMPLEX
-BASE = Path("C:/Users/rajku/Desktop/FaceSystem")
+from paths import BASE
 
 WEAPON_CLASSES    = ["gun", "knife", "rifle"]
 FACE_SIM_THRESH   = 0.38

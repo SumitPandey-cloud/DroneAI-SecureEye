@@ -7,6 +7,7 @@ import numpy as np
 from pathlib import Path
 from config import DATASET_DIR
 from gpu_init import get_model
+from paths import BASE
 
 def build_face_database():
     model = get_model()
@@ -58,7 +59,7 @@ def build_face_database():
         else:
             print(f"[WARN] No embeddings extracted for {name}")
 
-    db_path = Path("C:/Users/rajku/Desktop/FaceSystem") / "face_db.pkl"
+    db_path = BASE / "face_db.pkl"
     with open(str(db_path), "wb") as f:
         pickle.dump(db, f)
 
