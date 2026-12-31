@@ -305,6 +305,8 @@
         document.getElementById('new-person-name').value = '';
         await fetchPersons();
         startUpload(d.name || name);
+      } else {
+        alert(d.error || 'Error creating person.');
       }
     } catch(e) { alert('Error creating person. Check server.'); }
   }

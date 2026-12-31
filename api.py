@@ -23,6 +23,11 @@ def auth_required(f):
         return f(*args, **kwargs)
     return decorated
 
+def valid_name(name):
+    """A person's name is also a folder name, so it must not lead to another folder."""
+    return bool(name) and not name.startswith(".") and not name.endswith(".") \
+        and not any(c in '<>:"/\\|?*' or ord(c) < 32 for c in name)
+
 def load_db():
     if DB_PATH.exists():
         with open(str(DB_PATH), "rb") as f: return pickle.load(f)
@@ -303,6 +308,7 @@ def get_persons():
 @auth_required
 def delete_person(name):
     import shutil
+    if not valid_name(name): return jsonify({"error": "Invalid name"}), 400
     person_dir = DATASET_DIR / name
     if person_dir.exists(): shutil.rmtree(str(person_dir))
     db = load_db()
@@ -312,6 +318,7 @@ def delete_person(name):
 @api_bp.route("/persons/<name>/add_images", methods=["POST"])
 @auth_required
 def add_images(name):
+    if not valid_name(name): return jsonify({"error": "Invalid name"}), 400
     files = request.files.getlist("images")
     if not files: return jsonify({"error": "No images"}), 400
     raw_dir = DATASET_DIR / name / "raw"
@@ -353,6 +360,8 @@ def add_images(name):
 def create_person():
     name = request.form.get("name", "").strip().replace(" ", "_")
     if not name: return jsonify({"error": "Name required"}), 400
+    if not valid_name(name):
+        return jsonify({"error": 'A name cannot start or end with a dot or contain < > : " / \\ | ? *'}), 400
     (DATASET_DIR / name / "raw").mkdir(parents=True, exist_ok=True)
     return jsonify({"status": "created", "name": name})
 
