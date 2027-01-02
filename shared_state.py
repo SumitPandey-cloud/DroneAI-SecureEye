@@ -25,13 +25,6 @@ def get_frame():
             return None
         return _latest_frame.copy()
 
-def clear():
-    """Forget the last frame and detections, so a stopped system does not show old ones."""
-    global _latest_frame
-    with _lock:
-        _latest_frame = None
-    set_detections([], [], 0, 0)
-
 def get_frame_age():
     with _lock:
         return time.time() - _frame_time

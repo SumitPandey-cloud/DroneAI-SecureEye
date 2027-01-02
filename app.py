@@ -11,24 +11,18 @@ app = Flask(
 # Without FLASK_SECRET_KEY, everyone is logged out when the server restarts.
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
 
-# "stop" is the event that ends the newest detection thread.
-system_state = {"running": False, "thread": None, "stop": None}
+system_state = {"running": False, "thread": None}
 
-def run_detection(stop, previous=None):
+def run_detection():
     try:
-        if previous is not None:
-            previous.join()  # it may still be closing the camera
-        if stop.is_set():
-            return
         sys.path.insert(0, BASE_DIR)
         from combined_run import run_combined
-        run_combined(stop)
+        run_combined()
     except Exception as e:
         print(f"[SYSTEM ERROR] {e}")
         traceback.print_exc()
     finally:
-        if system_state["stop"] is stop:  # a newer run may have started
-            system_state["running"] = False
+        system_state["running"] = False
         print("[SYSTEM] Detection stopped.")
 
 from auth import auth_bp

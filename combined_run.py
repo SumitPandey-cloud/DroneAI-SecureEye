@@ -591,10 +591,8 @@ def cv_alert_worker():
         except: continue
 
 
-def run_combined(stop=None):
-    """Detect until `stop`, a threading.Event, is set. Without it, run until the program ends."""
+def run_combined():
     import shared_state
-    stop=stop or threading.Event()
     print("\n[INIT] Loading models...")
     face_model=load_face_model()
     weapon_model=load_weapon_model()
@@ -618,9 +616,7 @@ def run_combined(stop=None):
 
     cap=open_camera()
     if cap is None:
-        print("[ERROR] No camera found (tried indexes 0-3).")
-        for q in (_alert_queue,_cv_alert_queue): q.put(None,timeout=10)
-        return
+        print("[ERROR] No camera found (tried indexes 0-3)."); return
     print("[LIVE] Detection running...")
 
     raw_q=queue.Queue(maxsize=1)
@@ -691,7 +687,7 @@ def run_combined(stop=None):
     # ── NEW: CV skip counter ──────────────────────────────
     _cvskip=[0]
 
-    while not stop.is_set():
+    while True:
         while not face_res_q.empty():
             try: last_face_frame,last_face_tracks=face_res_q.get_nowait()
             except: break
@@ -779,12 +775,7 @@ def run_combined(stop=None):
         time.sleep(0.001)
 
     stop_evt.set()
-    # The camera must not be released while a thread is still reading it.
-    for t in (t1,t2,t3): t.join(timeout=10)
     cap.release()
-    shared_state.clear()
-    # End the alert threads, so the next start does not add a second pair.
-    for q in (_alert_queue,_cv_alert_queue): q.put(None,timeout=10)
     print("[DONE] Detection stopped.")
 
 

@@ -102,7 +102,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-famil
 .pt { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3em; color: var(--gold); }
 .ps { font-size: 0.7rem; color: var(--text-3); margin-top: 8px; text-transform: uppercase; letter-spacing: 1px; }
 
-.err { font-size: 0.8rem; color: #b00014; background: #fdecee; border-radius: 10px; padding: 10px 12px; margin-bottom: 1.2rem; }
 .field { margin-bottom: 1.2rem; }
 .fl { display: block; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-2); margin-bottom: 8px; }
 
@@ -186,17 +185,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-famil
       <div class="ps">Secure Intelligence Interface</div>
     </div>
 
-    {% for message in get_flashed_messages() %}
-    <p class="err" role="alert">{{ message }}</p>
-    {% endfor %}
     <form action="/login" method="POST">
       <div class="field">
-        <label class="fl" for="username">Identity_ID</label>
-        <input class="fi" type="text" id="username" name="username" autocomplete="username" placeholder="Username" required />
+        <label class="fl">Identity_ID</label>
+        <input class="fi" type="text" name="username" placeholder="Username" required />
       </div>
       <div class="field">
-        <label class="fl" for="password">Access_Key</label>
-        <input class="fi" type="password" id="password" name="password" autocomplete="current-password" placeholder="Password" required />
+        <label class="fl">Access_Key</label>
+        <input class="fi" type="password" name="password" placeholder="Password" required />
       </div>
       <button type="submit" class="lbtn">Authorize Entry</button>
     </form>

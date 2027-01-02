@@ -25,7 +25,7 @@ def login():
         if username in USERS and hmac.compare_digest(USERS[username].encode(), password.encode()):
             session["user"] = username
             return redirect("/loading")   # ✅ CHANGED HERE
-        flash("Wrong username or password.")
+        flash("Invalid credentials")
     return render_template("login.html")
 
 @auth_bp.route("/logout")

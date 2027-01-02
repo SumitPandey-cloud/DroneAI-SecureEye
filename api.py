@@ -122,9 +122,7 @@ def _sharpen_worker():
             frame = _ss.get_frame()
 
             if frame is None:
-                # No detection running — drop the last frame of the previous run
-                with _cache_lock:
-                    _frame_cache["jpeg"] = None
+                # No detection running — nothing to cache
                 time.sleep(0.01)
                 continue
 
@@ -206,14 +204,15 @@ def system_status():
 @api_bp.route("/system/start", methods=["POST"])
 @auth_required
 def system_start():
-    from app import system_state, run_detection
+    from app import system_state
+    from combined_run import run_combined
 
     if system_state["running"]:
         return jsonify({"status": "already_running"})
 
-    stop = threading.Event()
-    t = threading.Thread(target=run_detection, args=(stop, system_state["thread"]), daemon=True)
-    system_state.update(running=True, thread=t, stop=stop)
+    system_state["running"] = True
+    t = threading.Thread(target=run_combined, daemon=True)
+    system_state["thread"] = t
     t.start()
     return jsonify({"status": "started"})
 
@@ -221,8 +220,6 @@ def system_start():
 @auth_required
 def system_stop():
     from app import system_state
-    if system_state["stop"]:
-        system_state["stop"].set()
     system_state["running"] = False
     return jsonify({"status": "stopped"})
 
